@@ -1,4 +1,3 @@
-// src/hooks/useData.ts
 import { useState, useCallback } from 'react';
 import { fetchApi } from '../api';
 import type { Order, Sparepart, Service, Transaction, Mechanic } from '../data';
@@ -19,12 +18,18 @@ export function useData(showToast: (msg: string) => void) {
         fetchApi('/api/mechanics'),
         fetchApi('/api/services')
       ]);
-      
-      setOrders(await resOrders.json());
-      setParts(await resParts.json());
-      setTransactions(await resTransactions.json());
-      setMechanics(await resMechanics.json());
-      setServices(await resServices.json());
+
+      let hasError = false;
+
+      if (resOrders.ok) { setOrders(await resOrders.json()); } else { hasError = true; }
+      if (resParts.ok) { setParts(await resParts.json()); } else { hasError = true; }
+      if (resTransactions.ok) { setTransactions(await resTransactions.json()); } else { hasError = true; }
+      if (resMechanics.ok) { setMechanics(await resMechanics.json()); } else { hasError = true; }
+      if (resServices.ok) { setServices(await resServices.json()); } else { hasError = true; }
+
+      if (hasError) {
+        showToast('Gagal terhubung ke database server');
+      }
     } catch (error) {
       console.error('Fetch Error:', error);
       showToast('Gagal terhubung ke database server');
