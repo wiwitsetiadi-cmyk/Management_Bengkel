@@ -722,6 +722,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   res.status(500).json({ error: 'Terjadi kesalahan internal pada server.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server backend berjalan di http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`Server jalan di port ${PORT}`));
+}
+
+export default app;
